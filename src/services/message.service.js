@@ -1,11 +1,28 @@
 import api from "../api/axios";
 
-export const sendMessage = async (chatId, content, attachments = []) => {
-    const response = await api.post("/messages", {
-        chatId,
-        content,
-        attachments,
+export const sendMessage = async (
+    chatId,
+    content,
+    attachments = []
+) => {
+    const formData = new FormData();
+
+    formData.append("chatId", chatId);
+    formData.append("content", content);
+
+    attachments.forEach((file) => {
+        formData.append("attachments", file);
     });
+
+    const response = await api.post(
+        "/messages",
+        formData,
+        {
+            headers: {
+                "Content-Type": "multipart/form-data",
+            },
+        }
+    );
 
     return response.data;
 };

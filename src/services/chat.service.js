@@ -29,3 +29,16 @@ export const removeParticipant = async (data) => {
     const response = await api.patch("/chats/remove", data);
     return response.data;
 };
+
+// export const deleteGroupChat = async (chatId) => {
+//     const response = await api.delete(
+//         "/chats/delete-group",
+//         {
+//             data: {
+//                 chatId,
+//             },
+//         }
+//     );
+
+//     return response.data;
+// };

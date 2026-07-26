@@ -1,6 +1,16 @@
-import { useSelector } from "react-redux";
+import { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+
+import { removeParticipant } from "../services/chat.service";
+
+import {
+    updateChat,
+    setSelectedChat,
+} from "../features/chat/chatSlice";
 
 const ChatHeader = () => {
+    const dispatch = useDispatch();
+
     const { selectedChat, isTyping } = useSelector(
         (state) => state.chat
     );
@@ -9,16 +19,14 @@ const ChatHeader = () => {
         (state) => state.auth
     );
 
+    const [showMembers, setShowMembers] =
+        useState(false);
+
     if (!selectedChat) {
         return (
-            <div
-                style={{
-                    padding: "15px",
-                    borderBottom: "1px solid #ccc",
-                }}
-            >
+            <header className="border-b border-[#292929] px-4 py-4 text-[#888]">
                 Select a chat to start messaging
-            </div>
+            </header>
         );
     }
 
@@ -28,6 +36,10 @@ const ChatHeader = () => {
               (participant) =>
                   participant._id !== user._id
           );
+
+    const isGroupAdmin =
+        selectedChat.isGroupChat &&
+        selectedChat.admin?._id === user._id;
 
     const formatLastSeen = (date) => {
         if (!date) return "";
@@ -40,29 +52,65 @@ const ChatHeader = () => {
         });
     };
 
+    const handleRemoveParticipant = async (userId) => {
+        try {
+            const response = await removeParticipant({
+                chatId: selectedChat._id,
+                userId,
+            });
+
+            const updatedChat = response.data;
+
+            dispatch(updateChat(updatedChat));
+            dispatch(setSelectedChat(updatedChat));
+        } catch (error) {
+            console.log(
+                error.response?.data?.message
+            );
+        }
+    };
+
+    const toggleMembers = () => {
+        if (!selectedChat.isGroupChat) return;
+
+        setShowMembers(
+            (previous) => !previous
+        );
+    };
+
     return (
-        <div
-            style={{
-                padding: "15px",
-                borderBottom: "1px solid #ccc",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-            }}
-        >
-            <div>
-                <h3>
+        <header className="border-b border-[#292929] bg-[#181818]">
+
+            {/* Chat Information */}
+            <div
+                onClick={toggleMembers}
+                className={`p-4 ${
+                    selectedChat.isGroupChat
+                        ? "cursor-pointer"
+                        : "cursor-default"
+                }`}
+            >
+                <h3 className="mb-1 text-lg font-semibold text-white">
                     {selectedChat.isGroupChat
-                        ? selectedChat.groupName
-                        : otherUser?.fullName}
+                        ? `👥 ${selectedChat.groupName}`
+                        : `👤 ${otherUser?.fullName}`}
                 </h3>
 
                 {selectedChat.isGroupChat ? (
-                    <small>
-                        {selectedChat.participants.length} members
+                    <small className="text-[#888]">
+                        {selectedChat.participants.length}{" "}
+                        members{" "}
+                        {showMembers ? "▲" : "▼"}
                     </small>
                 ) : (
-                    <small>
+                    <small
+                        className={
+                            isTyping ||
+                            otherUser?.isOnline
+                                ? "text-green-400"
+                                : "text-[#888]"
+                        }
+                    >
                         {isTyping
                             ? "Typing..."
                             : otherUser?.isOnline
@@ -73,7 +121,57 @@ const ChatHeader = () => {
                     </small>
                 )}
             </div>
-        </div>
+
+            {/* Group Members */}
+            {showMembers &&
+                selectedChat.isGroupChat && (
+                    <div className="border-t border-[#292929] bg-[#111] px-4 py-3">
+                        {selectedChat.participants.map(
+                            (participant) => {
+                                const isAdmin =
+                                    participant._id ===
+                                    selectedChat.admin?._id;
+
+                                const canRemove =
+                                    isGroupAdmin &&
+                                    participant._id !==
+                                        user._id;
+
+                                return (
+                                    <div
+                                        key={
+                                            participant._id
+                                        }
+                                        className="flex items-center justify-between py-2"
+                                    >
+                                        <span className="text-sm text-white">
+                                            {
+                                                participant.fullName
+                                            }
+
+                                            {isAdmin &&
+                                                " 👑"}
+                                        </span>
+
+                                        {canRemove && (
+                                            <button
+                                                onClick={() =>
+                                                    handleRemoveParticipant(
+                                                        participant._id
+                                                    )
+                                                }
+                                                className="rounded bg-red-600 px-2 py-1 text-xs text-white transition hover:bg-red-700"
+                                            >
+                                                Remove
+                                            </button>
+                                        )}
+                                    </div>
+                                );
+                            }
+                        )}
+                    </div>
+                )}
+        </header>
     );
 };
 

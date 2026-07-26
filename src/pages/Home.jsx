@@ -21,6 +21,7 @@ const Home = () => {
             await logoutUser();
 
             socket.disconnect();
+            localStorage.removeItem("selectedChatId");
 
             dispatch(logoutSuccess());
             dispatch(clearChats());
@@ -28,38 +29,40 @@ const Home = () => {
 
             navigate("/login");
         } catch (error) {
-            console.log(error.response?.data?.message);
+            console.log(
+                error.response?.data?.message
+            );
         }
     };
 
     return (
-        <div
-            style={{
-                display: "flex",
-                height: "100vh",
-            }}
-        >
+        <div className="flex h-screen w-full overflow-hidden bg-[#0f0f0f] text-white">
+
+            {/* Left Sidebar */}
             <Sidebar />
 
-            <div
-                style={{
-                    flex: 1,
-                    display: "flex",
-                    flexDirection: "column",
-                }}
-            >
-                <button
-                    onClick={handleLogout}
-                    style={{
-                        alignSelf: "flex-end",
-                        margin: "10px",
-                    }}
-                >
-                    Logout
-                </button>
+            {/* Right Side */}
+            <main className="flex min-w-0 flex-1 flex-col">
 
-                <ChatWindow />
-            </div>
+                {/* Top Header */}
+                <header className="flex h-16 shrink-0 items-center justify-end border-b border-[#292929] px-4">
+
+                    <button
+                        onClick={handleLogout}
+                        className="rounded-lg bg-red-600 px-4 py-2 font-medium transition hover:bg-red-700"
+                    >
+                        Logout
+                    </button>
+
+                </header>
+
+                {/* Chat Area */}
+                <div className="min-h-0 flex-1">
+                    <ChatWindow />
+                </div>
+
+            </main>
+
         </div>
     );
 };

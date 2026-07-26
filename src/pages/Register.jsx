@@ -17,107 +17,183 @@ const Register = () => {
         avatar: null,
     });
 
-    const handleChange = (e) => {
-        const { name, value, files } = e.target;
+    const handleChange = (event) => {
+        const { name, value, files } = event.target;
 
-        setFormData((prev) => ({
-            ...prev,
+        setFormData((previousData) => ({
+            ...previousData,
             [name]: files ? files[0] : value,
         }));
     };
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
+    const handleSubmit = async (event) => {
+        event.preventDefault();
 
         try {
             dispatch(setLoading(true));
 
-            const data = new FormData();
+            const registrationData = new FormData();
 
-            data.append("fullName", formData.fullName);
-            data.append("username", formData.username);
-            data.append("email", formData.email);
-            data.append("password", formData.password);
-            data.append("avatar", formData.avatar);
+            registrationData.append(
+                "fullName",
+                formData.fullName
+            );
 
-            await registerUser(data);
+            registrationData.append(
+                "username",
+                formData.username
+            );
+
+            registrationData.append(
+                "email",
+                formData.email
+            );
+
+            registrationData.append(
+                "password",
+                formData.password
+            );
+
+            if (formData.avatar) {
+                registrationData.append(
+                    "avatar",
+                    formData.avatar
+                );
+            }
+
+            await registerUser(registrationData);
 
             navigate("/login");
         } catch (error) {
-            console.log(error.response?.data?.message);
+            console.log(
+                error.response?.data?.message
+            );
+
             dispatch(setLoading(false));
         }
     };
 
     return (
-        <div>
-            <h1>Register</h1>
+        <div className="flex min-h-screen items-center justify-center bg-[#0f0f0f] px-4 py-8 text-white">
 
-            <form onSubmit={handleSubmit}>
-                <input
-                    type="text"
-                    name="fullName"
-                    placeholder="Full Name"
-                    value={formData.fullName}
-                    onChange={handleChange}
-                />
+            <div className="w-full max-w-md rounded-xl border border-[#292929] bg-[#181818] p-8 shadow-2xl">
 
-                <br />
-                <br />
+                <h1 className="mb-6 text-center text-3xl font-bold">
+                    Create Account
+                </h1>
 
-                <input
-                    type="text"
-                    name="username"
-                    placeholder="Username"
-                    value={formData.username}
-                    onChange={handleChange}
-                />
+                <form
+                    onSubmit={handleSubmit}
+                    className="flex flex-col gap-4"
+                >
 
-                <br />
-                <br />
+                    {/* Full Name */}
+                    <div className="flex flex-col gap-2">
+                        <label className="text-sm text-gray-300">
+                            Full Name
+                        </label>
 
-                <input
-                    type="email"
-                    name="email"
-                    placeholder="Email"
-                    value={formData.email}
-                    onChange={handleChange}
-                />
+                        <input
+                            type="text"
+                            name="fullName"
+                            placeholder="Enter your full name"
+                            value={formData.fullName}
+                            onChange={handleChange}
+                            required
+                            className="rounded-lg border border-[#333] bg-[#222] px-4 py-3 text-white outline-none placeholder:text-gray-500 focus:border-blue-500"
+                        />
+                    </div>
 
-                <br />
-                <br />
+                    {/* Username */}
+                    <div className="flex flex-col gap-2">
+                        <label className="text-sm text-gray-300">
+                            Username
+                        </label>
 
-                <input
-                    type="password"
-                    name="password"
-                    placeholder="Password"
-                    value={formData.password}
-                    onChange={handleChange}
-                />
+                        <input
+                            type="text"
+                            name="username"
+                            placeholder="Choose a username"
+                            value={formData.username}
+                            onChange={handleChange}
+                            required
+                            className="rounded-lg border border-[#333] bg-[#222] px-4 py-3 text-white outline-none placeholder:text-gray-500 focus:border-blue-500"
+                        />
+                    </div>
 
-                <br />
-                <br />
+                    {/* Email */}
+                    <div className="flex flex-col gap-2">
+                        <label className="text-sm text-gray-300">
+                            Email
+                        </label>
 
-                <input
-                    type="file"
-                    name="avatar"
-                    accept="image/*"
-                    onChange={handleChange}
-                />
+                        <input
+                            type="email"
+                            name="email"
+                            placeholder="Enter your email"
+                            value={formData.email}
+                            onChange={handleChange}
+                            required
+                            className="rounded-lg border border-[#333] bg-[#222] px-4 py-3 text-white outline-none placeholder:text-gray-500 focus:border-blue-500"
+                        />
+                    </div>
 
-                <br />
-                <br />
+                    {/* Password */}
+                    <div className="flex flex-col gap-2">
+                        <label className="text-sm text-gray-300">
+                            Password
+                        </label>
 
-                <button type="submit">
-                    Register
-                </button>
-            </form>
+                        <input
+                            type="password"
+                            name="password"
+                            placeholder="Create a password"
+                            value={formData.password}
+                            onChange={handleChange}
+                            required
+                            className="rounded-lg border border-[#333] bg-[#222] px-4 py-3 text-white outline-none placeholder:text-gray-500 focus:border-blue-500"
+                        />
+                    </div>
 
-            <br />
+                    {/* Avatar */}
+                    <div className="flex flex-col gap-2">
+                        <label className="text-sm text-gray-300">
+                            Profile Picture
+                        </label>
 
-            <Link to="/login">
-                Already have an account? Login
-            </Link>
+                        <input
+                            type="file"
+                            name="avatar"
+                            accept="image/*"
+                            onChange={handleChange}
+                            className="w-full cursor-pointer rounded-lg border border-[#333] bg-[#222] px-3 py-2 text-sm text-gray-300 file:mr-4 file:rounded-md file:border-0 file:bg-blue-600 file:px-3 file:py-2 file:text-white hover:file:bg-blue-700"
+                        />
+                    </div>
+
+                    {/* Register Button */}
+                    <button
+                        type="submit"
+                        className="mt-2 rounded-lg bg-blue-600 py-3 font-semibold transition hover:bg-blue-700 active:scale-[0.98]"
+                    >
+                        Register
+                    </button>
+
+                </form>
+
+                {/* Login Link */}
+                <p className="mt-6 text-center text-sm text-gray-400">
+                    Already have an account?{" "}
+
+                    <Link
+                        to="/login"
+                        className="font-medium text-blue-400 hover:text-blue-300 hover:underline"
+                    >
+                        Login
+                    </Link>
+                </p>
+
+            </div>
+
         </div>
     );
 };

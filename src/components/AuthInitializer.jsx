@@ -16,16 +16,17 @@ const AuthInitializer = ({ children }) => {
     useEffect(() => {
         const initializeAuth = async () => {
             try {
+                // Restore the logged-in user from the server
                 const response = await getCurrentUser();
-
                 const user = response.data;
 
                 dispatch(loginSuccess(user));
 
+                // Connect the user to Socket.IO
                 socket.connect();
                 socket.emit("setup", user._id);
-
             } catch (error) {
+                // User is not authenticated
                 dispatch(logoutSuccess());
 
                 socket.disconnect();
@@ -36,6 +37,7 @@ const AuthInitializer = ({ children }) => {
 
         initializeAuth();
 
+        // Disconnect socket when the component unmounts
         return () => {
             socket.disconnect();
         };
