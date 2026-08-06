@@ -11,6 +11,7 @@ import { markMessageAsRead } from "../services/message.service";
 import {
     renameGroup,
     addParticipant,
+    deleteGroupChat,
 } from "../services/chat.service";
 import { searchUsers } from "../services/user.serivce";
 
@@ -86,21 +87,11 @@ const ChatWindow = () => {
         setUsers([]);
     };
 
-    const handleGroupUpdated = (chat) => {
-        dispatch(updateChat(chat));
-
-        if (selectedChat?._id === chat._id) {
-            dispatch(setSelectedChat(chat));
+    useEffect(() => {
+        if (!selectedChat) {
+            localStorage.removeItem("selectedChatId");
         }
-    };
-
-    const handleGroupRemoved = (chatId) => {
-        dispatch(removeChat(chatId));
-
-        if (selectedChat?._id === chatId) {
-            dispatch(setSelectedChat(null));
-        }
-    };
+    }, [selectedChat]);
 
     const handleRenameGroup = async () => {
         const newName = prompt(
@@ -125,6 +116,25 @@ const ChatWindow = () => {
             );
         }
     };
+
+    const handleDeleteGroup = async () => {
+    const confirmed = window.confirm(
+        "Are you sure you want to delete this group?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+        await deleteGroupChat(selectedChat._id);
+
+        dispatch(removeChat(selectedChat._id));
+        dispatch(setSelectedChat(null));
+    } catch (error) {
+        console.log(
+            error.response?.data?.message
+        );
+    }
+};
 
     useEffect(() => {
         if (!selectedChat) return;
@@ -210,16 +220,6 @@ const ChatWindow = () => {
             handleMessageDeleted
         );
 
-        socket.on(
-            "group-updated",
-            handleGroupUpdated
-        );
-
-        socket.on(
-            "group-removed",
-            handleGroupRemoved
-        );
-
         return () => {
             socket.emit(
                 "leave-chat",
@@ -260,16 +260,6 @@ const ChatWindow = () => {
                 "message-deleted",
                 handleMessageDeleted
             );
-
-            socket.off(
-                "group-updated",
-                handleGroupUpdated
-            );
-
-            socket.off(
-                "group-removed",
-                handleGroupRemoved
-            );
         };
     }, [selectedChat, dispatch]);
 
@@ -308,6 +298,13 @@ const ChatWindow = () => {
                     >
                         Add Member
                     </button>
+
+                    <button
+                         onClick={handleDeleteGroup}
+                         className="rounded bg-red-600 px-3 py-2 text-sm text-white hover:bg-red-700"
+                     >
+                         Delete Group
+                     </button>
                 </div>
             )}
 

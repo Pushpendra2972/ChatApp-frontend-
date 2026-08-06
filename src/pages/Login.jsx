@@ -9,8 +9,6 @@ import {
     setLoading,
 } from "../features/auth/authSlice";
 
-import socket from "../socket/socket";
-
 const Login = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
@@ -52,26 +50,7 @@ const Login = () => {
                 response.data.user;
 
             dispatch(loginSuccess(loggedInUser));
-
-            const handleSocketSetup = () => {
-                socket.emit(
-                    "setup",
-                    loggedInUser._id
-                );
-
-                navigate("/");
-            };
-
-            if (!socket.connected) {
-                socket.connect();
-
-                socket.once(
-                    "connect",
-                    handleSocketSetup
-                );
-            } else {
-                handleSocketSetup();
-            }
+            navigate("/");
         } catch (error) {
             console.log(
                 error.response?.data?.message

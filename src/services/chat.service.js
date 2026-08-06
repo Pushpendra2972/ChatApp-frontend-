@@ -30,15 +30,15 @@ export const removeParticipant = async (data) => {
     return response.data;
 };
 
-// export const deleteGroupChat = async (chatId) => {
-//     const response = await api.delete(
-//         "/chats/delete-group",
-//         {
-//             data: {
-//                 chatId,
-//             },
-//         }
-//     );
+export const deleteGroupChat = async (chatId) => {
+    const response = await api.delete(
+        "/chats/delete-group",
+        {
+            data: {
+                chatId,
+            },
+        }
+    );
 
-//     return response.data;
-// };
+    return response.data;
+};

@@ -43,55 +43,12 @@ const chatSlice = createSlice({
         updateChat: (state, action) => {
             const updatedChat = action.payload;
 
-            const existingChat = state.chats.find(
-                (chat) => chat._id === updatedChat._id
-            );
-
-            // Remove the chat if the current user is no longer a participant
-            if (existingChat && state.selectedChat) {
-                const currentUserId =
-                    state.selectedChat.participants.find(
-                        (participant) =>
-                            existingChat.participants.some(
-                                (user) =>
-                                    user._id === participant._id
-                            )
-                    )?._id;
-
-                const isCurrentUserStillParticipant =
-                    updatedChat.participants.some(
-                        (participant) =>
-                            participant._id === currentUserId
-                    );
-
-                if (
-                    currentUserId &&
-                    !isCurrentUserStillParticipant
-                ) {
-                    state.chats = state.chats.filter(
-                        (chat) => chat._id !== updatedChat._id
-                    );
-
-                    if (
-                        state.selectedChat._id ===
-                        updatedChat._id
-                    ) {
-                        state.selectedChat = null;
-                    }
-
-                    return;
-                }
-            }
-
-            // Remove the old version of the chat
             state.chats = state.chats.filter(
                 (chat) => chat._id !== updatedChat._id
             );
 
-            // Add the updated chat to the top
             state.chats.unshift(updatedChat);
 
-            // Update the currently open chat
             if (
                 state.selectedChat?._id === updatedChat._id
             ) {
